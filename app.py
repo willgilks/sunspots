@@ -12,7 +12,8 @@ from data_service import (
     get_xray_flux,
 )
 
-app_ui = ui.page_fillable(
+# app_ui = ui.page_fillable(
+app_ui = ui.page_fluid(
     ui.div(
         ui.h2("Solar Flare Risk Monitor & ML Predictor", class_="mb-1"),
         ui.p(
@@ -51,21 +52,6 @@ app_ui = ui.page_fillable(
         ),
         class_="my-2",
     ),
-    ui.accordion(
-        ui.accordion_panel(
-            "How to Read This Dashboard (Quick Guide)",
-            ui.markdown(
-                """
-                * **Flare Classes (C, M, X):** Measure peak X-ray brightness. **C-class** flares are minor; **M-class** flares can cause brief radio blackouts; **X-class** flares are major eruptions capable of triggering strong geomagnetic storms and auroras.
-                * **ML M/X Risk (%):** Your trained model's calibrated percentage chance that a specific sunspot region will produce an M- or X-class flare within the next 24 hours.
-                * **Magnetic Class:** Twisted magnetic fields (`Beta-Gamma` and `Beta-Gamma-Delta`) store far more energy and produce the majority of major flares compared to simple `Alpha` or `Beta` spots.
-                * **Area (MH):** Sunspot size measured in millionths of the Sun's visible hemisphere.
-                """
-            ),
-        ),
-        open=False,
-        class_="mb-3",
-    ),
     ui.layout_columns(
         ui.card(
             ui.card_header("Live GOES X-Ray Flux & 6-Hour Background Trend"),
@@ -86,6 +72,32 @@ app_ui = ui.page_fillable(
             ),
         ),
         col_widths=[6, 6],
+    ),
+    ui.card(
+        ui.card_header("User Guide"),
+        ui.h5("Glossary"),
+        ui.markdown(
+            """
+            * **Flare Classes (C, M, X):** Measure peak X-ray brightness. **C-class** flares are minor; **M-class** flares can cause brief radio blackouts; **X-class** flares are major eruptions capable of triggering strong geomagnetic storms and auroras.
+            * **ML M/X Risk (%):** Your trained model's calibrated percentage chance that a specific sunspot region will produce an M- or X-class flare within the next 24 hours.
+            * **Magnetic Class:** Twisted magnetic fields (`Beta-Gamma` and `Beta-Gamma-Delta`) store far more energy and produce the majority of major flares compared to simple `Alpha` or `Beta` spots.
+            * **Area (MH):** Sunspot size measured in millionths of the Sun's visible hemisphere.
+            """
+        ),
+        ui.hr(),
+        ui.h5("Prediction Model Methods"),
+        ui.markdown(
+            """
+            The model looks at a sunspot's size and magnetic shape today to estimate the percentage chance it will cause a major solar flare tomorrow:
+
+            1. **Historic Data:** The training script reads thousands of past daily reports from NOAA. For every sunspot region recorded on one day, it checks whether that exact region produced a major (M- or X-class) flare the very next day.
+            2. **Annomaly** The model surveys **magnetic shape** (`mag_class`), **spot layout** (`spot_class`), **size** (`area`), and **spot count** (`number_spots`). Twisted, large, multi-spot regions store far more energy and are much more likely to erupt.
+            3. **200 Decision Trees and Calibration:** The model builds 200 Random Forests that each ask yes/no questions and vote on whether a flare is likely. A final tuning step adjusts those votes to match real history—so when the app says **25%**, roughly 1 in 4 similar sunspots actually flared the next day.
+
+            *(Note: The dotted purple line on the X-ray graph is separate—it draws a straight trend line from the past 3 hours to show if background radiation is currently creeping up or cooling down.)*
+            """
+        ),
+        class_="mt-3 mb-4",
     ),
 )
 
