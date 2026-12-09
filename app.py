@@ -1,5 +1,5 @@
 import io
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 from shiny import App, reactive, render, ui
@@ -138,7 +138,7 @@ def server(input, output, session):
     @render.text
     def kpi_last_updated():
         input.refresh()
-        return f"Updated {datetime.now(timezone.utc).strftime('%H:%M UTC')}"
+        return f"Updated {datetime.now(UTC).strftime('%H:%M UTC')}"
 
     @render_widget
     def xray_plot():
@@ -150,7 +150,7 @@ def server(input, output, session):
 
     @render.download(
         filename=lambda: (
-            f"solar_flare_forecast_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M')}.csv"
+            f"solar_flare_forecast_{datetime.now(UTC).strftime('%Y%m%d_%H%M')}.csv"
         )
     )
     def download_csv():

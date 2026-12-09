@@ -1,10 +1,11 @@
 import os
+
 import joblib
 import numpy as np
 import pandas as pd
 import requests
 
-HOST = ".".join(["services", "swpc", "noaa", "gov"])
+HOST = "services.swpc.noaa.gov"
 MODEL_PATH = "flare_model.joblib"
 
 # Load the trained scikit-learn pipeline once when imported
@@ -83,7 +84,7 @@ def get_sunspot_and_risk_data() -> pd.DataFrame:
         "area": "Area (MH)",
         "number_spots": "Sunspots",
     }
-    available = [c for c in rename_map.keys() if c in latest.columns]
+    available = [c for c in rename_map if c in latest.columns]
     return latest[available].rename(columns=rename_map)
 
 
